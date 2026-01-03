@@ -3,8 +3,10 @@
 import { CSSProperties, Usable, use, useRef } from 'react';
 import { useState, useEffect } from 'react';
 import { notFound } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import html2canvas from 'html2canvas';
 import { sleep } from '@/lib/utils';
+import Button from '@/app/(components)/Button';
 
 interface Params {
   width: string;
@@ -17,12 +19,13 @@ interface PageProps {
 }
 
 export default function Page(props: PageProps) {
+  const router = useRouter();
   const { width, height, background } = use(props.params);
-  const w = parseInt(width, 10);
-  const h = parseInt(height, 10);
-
   const boxRef = useRef<HTMLDivElement>(null);
   const [shrink, setShrink] = useState(1);
+
+  const w = parseInt(width, 10);
+  const h = parseInt(height, 10);
 
   let bg: string = background;
   try {
@@ -96,7 +99,7 @@ export default function Page(props: PageProps) {
     }
 
     const link = document.createElement('a');
-    link.download = `wallpaper-${w}x${h}.png`;
+    link.download = `cssbig-${w}x${h}-${bg}.png`;
     link.href = canvas.toDataURL();
     link.click();
   };
@@ -106,35 +109,22 @@ export default function Page(props: PageProps) {
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-      }}
-    >
+    <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+      <Button
+        onClick={() => router.push('/')}
+        className="absolute top-4 left-4 px-4 py-2 text-white border-none rounded transition-colors"
+      >
+        Back
+      </Button>
+
       <div
         ref={boxRef}
         style={style}
         title="Click to download image"
         onClick={handleDownload}
+        className="relative rounded-lg shadow-md overflow-hidden cursor-pointer"
       >
-        <span
-          style={{
-            position: 'absolute',
-            top: 8,
-            right: 12,
-            fontSize: 14,
-            color: '#fff',
-            background: 'rgba(0,0,0,0.25)',
-            borderRadius: 4,
-            padding: '2px 8px',
-            zIndex: 2,
-            pointerEvents: 'none',
-            fontWeight: 500,
-          }}
-        >
+        <span className="absolute top-2 right-3 text-sm text-white bg-black/25 rounded px-2 py-0.5 z-20 pointer-events-none font-medium">
           {`${w} x ${h}${shrink < 1 ? ` (1/${(1 / shrink).toFixed(1)})` : ''}`}
         </span>
       </div>
